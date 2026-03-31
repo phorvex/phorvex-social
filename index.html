@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Phorvex Social</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #0e1219;
+    --surface2: #161c28;
+    --border: #1e2a3a;
+    --accent: #00d4ff;
+    --accent2: #7b61ff;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --text: #e8edf5;
+    --muted: #5a6a80;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* AUTH */
+  .auth-bg {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #00d4ff18, transparent),
+                radial-gradient(ellipse 60% 40% at 80% 80%, #7b61ff15, transparent),
+                var(--bg);
+    padding: 20px;
+  }
+  .auth-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 48px 40px; width: 100%; max-width: 420px;
+    box-shadow: 0 0 60px #00d4ff0a;
+  }
+  .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+  .auth-logo-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: #000;
+  }
+  .auth-logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
+  .auth-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .field input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); padding: 12px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    text-decoration: none;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #000; font-weight: 600; }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: #ff475720; color: var(--danger); border: 1px solid #ff475730; }
+  .btn-danger:hover { background: #ff47572a; }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-full { width: 100%; }
+  .auth-switch { text-align: center; margin-top: 20px; color: var(--muted); font-size: 13px; }
+  .auth-switch span { color: var(--accent); cursor: pointer; font-weight: 500; }
+  .auth-switch span:hover { text-decoration: underline; }
+  .error-msg { background: #ff475720; border: 1px solid #ff47573a; color: var(--danger); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+
+  /* MAIN LAYOUT */
+  .app-layout { display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; min-width: 240px; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 0; overflow-y: auto;
+  }
+  .sidebar-logo { padding: 20px 16px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .sidebar-logo-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; color: #000;
+  }
+  .sidebar-logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; }
+
+  .sidebar-section { padding: 16px 12px 8px; }
+  .sidebar-section-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; padding: 0 4px; margin-bottom: 6px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px;
+    cursor: pointer; color: var(--muted); font-size: 13.5px; font-weight: 500; transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-item.active { background: var(--accent)15; color: var(--accent); }
+  .sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-badge {
+    margin-left: auto; background: var(--danger); color: #fff;
+    font-size: 10px; font-weight: 700; border-radius: 10px; padding: 1px 6px; min-width: 18px; text-align: center;
+  }
+
+  .sidebar-user {
+    margin-top: auto; padding: 14px 12px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .sidebar-user:hover { background: var(--surface2); }
+  .sidebar-user-info { flex: 1; min-width: 0; }
+  .sidebar-user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user-status { font-size: 11px; color: var(--success); display: flex; align-items: center; gap: 4px; }
+  .online-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+  /* MAIN CONTENT */
+  .main-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+  .page { flex: 1; overflow-y: auto; padding: 32px; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-size: 24px; font-weight: 800; }
+  .page-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  /* AVATAR */
+  .avatar {
+    border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    background: var(--surface2); border: 2px solid var(--border);
+  }
+  .avatar-sm { width: 32px; height: 32px; }
+  .avatar-md { width: 44px; height: 44px; }
+  .avatar-lg { width: 72px; height: 72px; border-width: 3px; }
+  .avatar-xl { width: 96px; height: 96px; border-width: 3px; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .card + .card { margin-top: 16px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+  /* CHANNEL CARD */
+  .channel-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .channel-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .channel-card:hover { border-color: var(--accent)50; transform: translateY(-2px); box-shadow: 0 8px 24px #00000030; }
+  .channel-card:hover::before { opacity: 1; }
+  .channel-type-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px;
+  }
+  .badge-text { background: var(--accent)20; color: var(--accent); }
+  .badge-voice { background: #2ed57320; color: var(--success); }
+  .badge-video { background: #7b61ff20; color: var(--accent2); }
+  .channel-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .channel-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .channel-meta { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+  /* CHAT */
+  .chat-layout { display: flex; flex-direction: column; height: 100%; }
+  .chat-header {
+    padding: 16px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; background: var(--surface);
+  }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 2px; }
+  .msg-group { display: flex; gap: 12px; padding: 6px 0; }
+  .msg-group:hover { background: var(--surface2); border-radius: 8px; padding: 6px 10px; margin: 0 -10px; }
+  .msg-content { flex: 1; min-width: 0; }
+  .msg-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .msg-author { font-size: 13.5px; font-weight: 600; }
+  .msg-time { font-size: 11px; color: var(--muted); }
+  .msg-text { font-size: 14px; line-height: 1.6; color: #c8d4e0; word-break: break-word; }
+  .chat-input-bar { padding: 16px 24px; border-top: 1px solid var(--border); }
+  .chat-input-wrap {
+    display: flex; align-items: center; gap: 10px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+  .chat-input-wrap:focus-within { border-color: var(--accent)60; }
+  .chat-input {
+    flex: 1; background: transparent; border: none; outline: none; color: var(--text);
+    font-size: 14px; font-family: 'DM Sans', sans-serif;
+  }
+  .chat-send-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 8px;
+    width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: #000; font-size: 14px; transition: opacity 0.2s; flex-shrink: 0;
+  }
+  .chat-send-btn:hover { opacity: 0.85; }
+
+  /* PROFILE */
+  .profile-banner { height: 160px; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, var(--accent)20, var(--accent2)20); margin-bottom: -48px; }
+  .profile-info { padding: 0 24px 24px; }
+  .profile-avatar-wrap { margin-bottom: 12px; display: flex; align-items: flex-end; justify-content: space-between; }
+
+  /* FRIEND CARD */
+  .friend-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; display: flex; align-items: center; gap: 14px; transition: border-color 0.2s;
+  }
+  .friend-card:hover { border-color: var(--border); }
+  .friend-info { flex: 1; min-width: 0; }
+  .friend-name { font-size: 14px; font-weight: 600; }
+  .friend-username { font-size: 12px; color: var(--muted); }
+  .friend-actions { display: flex; gap: 8px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px;
+    margin-bottom: 20px; transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--accent)60; }
+  .search-bar input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; }
+  .search-icon { color: var(--muted); font-size: 16px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; width: fit-content; }
+  .tab { padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all 0.15s; }
+  .tab.active { background: var(--accent)20; color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* CALL OVERLAY */
+  .call-overlay {
+    position: fixed; inset: 0; background: #000000d0; backdrop-filter: blur(12px);
+    z-index: 1000; display: flex; align-items: center; justify-content: center;
+  }
+  .call-modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+    padding: 40px; text-align: center; width: 340px; box-shadow: 0 0 80px #00d4ff15;
+  }
+  .call-avatar-ring {
+    width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 20px;
+    border: 3px solid var(--accent); box-shadow: 0 0 0 8px var(--accent)15, 0 0 0 16px var(--accent)08;
+    animation: ring-pulse 2s infinite;
+  }
+  @keyframes ring-pulse { 0%,100% { box-shadow: 0 0 0 6px var(--accent)15, 0 0 0 12px var(--accent)08; } 50% { box-shadow: 0 0 0 10px var(--accent)10, 0 0 0 20px var(--accent)05; } }
+  .call-name { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .call-status { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+  .call-controls { display: flex; gap: 16px; justify-content: center; }
+  .call-btn {
+    width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+    font-size: 20px; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  }
+  .call-btn-end { background: var(--danger); }
+  .call-btn-accept { background: var(--success); }
+  .call-btn:hover { transform: scale(1.08); }
+  .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .video-slot { background: var(--surface2); border-radius: 12px; aspect-ratio: 16/9; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+  .video-slot video { width: 100%; height: 100%; object-fit: cover; }
+  .video-label { position: absolute; bottom: 8px; left: 10px; font-size: 12px; font-weight: 600; background: #00000080; padding: 2px 8px; border-radius: 4px; }
+
+  /* MISC */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 14px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--surface2); color: var(--muted); }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-page { display: flex; align-items: center; justify-content: center; height: 100vh; flex-direction: column; gap: 16px; }
+  .loading-page .spinner { width: 36px; height: 36px; border-width: 3px; }
+
+  /* DM sidebar */
+  .dm-list { flex: 1; overflow-y: auto; }
+  .dm-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s; margin-bottom: 2px; }
+  .dm-item:hover { background: var(--surface2); }
+  .dm-item.active { background: var(--accent)15; }
+  .dm-info { flex: 1; min-width: 0; }
+  .dm-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dm-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unread-badge { background: var(--accent); color: #000; font-size: 10px; font-weight: 700; border-radius: 10px; padding: 1px 6px; min-width: 18px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.min.js"></script>
+<script>
+const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+
+// ── CONFIG ─────────────────────────────────────────────────────────────────
+const API = window.location.origin; // same origin - change to backend URL if separate
+const AuthCtx = createContext(null);
+const SocketCtx = createContext(null);
+
+// ── API HELPER ──────────────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const token = localStorage.getItem("token");
+  const headers = { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...opts.headers };
+  const res = await fetch(`${API}/api${path}`, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+// ── SOCKET ──────────────────────────────────────────────────────────────────
+function useSocket(token) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!token) return;
+    const s = io(API, { auth: { token }, transports: ["websocket"] });
+    ref.current = s;
+    return () => s.disconnect();
+  }, [token]);
+  return ref;
+}
+
+// ── AUTH PROVIDER ───────────────────────────────────────────────────────────
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!token) { setLoading(false); return; }
+    api("/auth/me").then(u => { setUser(u); setLoading(false); }).catch(() => { logout(); setLoading(false); });
+  }, []);
+
+  const login = (tok, u) => { localStorage.setItem("token", tok); setToken(tok); setUser(u); };
+  const logout = () => { localStorage.removeItem("token"); setToken(null); setUser(null); };
+  const updateUser = (u) => setUser(u);
+
+  return React.createElement(AuthCtx.Provider, { value: { user, token, login, logout, updateUser, loading } }, children);
+}
+
+// ── PAGES ───────────────────────────────────────────────────────────────────
+
+// LOGIN
+function LoginPage({ onSwitch }) {
+  const { login } = useContext(AuthCtx);
+  const [form, setForm] = useState({ identifier: "", password: "" });
+  const [err, setErr] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async () => {
+    setErr(""); setLoading(true);
+    try {
+      const d = await api("/auth/login", { method: "POST", body: JSON.stringify(form) });
+      login(d.token, d.user);
+    } catch (e) { setErr(e.message); }
+    setLoading(false);
+  };
+
+  return React.createElement("div", { className: "auth-bg" },
+    React.createElement("div", { className: "auth-card" },
+      React.createElement("div", { className: "auth-logo" },
+        React.createElement("div", { className: "auth-logo-mark" }, "P"),
+        React.createElement("span", { className: "auth-logo-text" }, "Phorvex Social")
+      ),
+      React.createElement("h1", { className: "auth-title" }, "Welcome back"),
+      React.createElement("p", { className: "auth-sub" }, "Sign in to your account"),
+      err && React.createElement("div", { className: "error-msg" }, err),
+      React.createElement("div", { className: "field" },
+        React.createElement("label", null, "Username or Email"),
+        React.createElement("input", { value: form.identifier, onChange: e => setForm({...form, identifier: e.target.value}), placeholder: "you@example.com", onKeyDown: e => e.key === "Enter" && submit() })
+      ),
+      React.createElement("div", { className: "field" },
+        React.createElement("label", null, "Password"),
+        React.createElement("input", { type: "password", value: form.password, onChange: e => setForm({...form, password: e.target.value}), placeholder: "••••••••", onKeyDown: e => e.key === "Enter" && submit() })
+      ),
+      React.createElement("button", { className: "btn btn-primary btn-full", onClick: submit, disabled: loading },
+        loading ? React.createElement("div", { className: "spinner", style: {width:18,height:18,borderWidth:2} }) : "Sign In"
+      ),
+      React.createElement("div", { className: "auth-switch" }, "No account? ", React.createElement("span", { onClick: onSwitch }, "Create one"))
+    )
+  );
+}
+
+// REGISTER
+function RegisterPage({ onSwitch }) {
+  const { login } = useContext(AuthCtx);
+  const [form, setForm] = useState({ username: "", email: "", display_name: "", password: "" });
+  const [err, setErr] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async () => {
+    setErr(""); setLoading(true);
+    try {
+      const d = await api("/auth/register", { method: "POST", body: JSON.stringify(form) });
+      login(d.token, d.user);
+    } catch (e) { setErr(e.message); }
+    setLoading(false);
+  };
+
+  const f = (k) => ({ value: form[k], onChange: e => setForm({...form, [k]: e.target.value}), onKeyDown: e => e.key === "Enter" && submit() });
+
+  return React.createElement("div", { className: "auth-bg" },
+    React.createElement("div", { className: "auth-card" },
+      React.createElement("div", { className: "auth-logo" },
+        React.createElement("div", { className: "auth-logo-mark" }, "P"),
+        React.createElement("span", { className: "auth-logo-text" }, "Phorvex Social")
+      ),
+      React.createElement("h1", { className: "auth-title" }, "Create account"),
+      React.createElement("p", { className: "auth-sub" }, "Join the network"),
+      err && React.createElement("div", { className: "error-msg" }, err),
+      ["display_name", "username", "email", "password"].map(k =>
+        React.createElement("div", { className: "field", key: k },
+          React.createElement("label", null, k.replace("_", " ").toUpperCase()),
+          React.createElement("input", { ...f(k), type: k === "password" ? "password" : "text", placeholder: k === "email" ? "you@example.com" : k === "username" ? "yourhandle" : "" })
+        )
+      ),
+      React.createElement("button", { className: "btn btn-primary btn-full", onClick: submit, disabled: loading },
+        loading ? React.createElement("div", { className: "spinner", style:{width:18,height:18,borderWidth:2} }) : "Create Account"
+      ),
+      React.createElement("div", { className: "auth-switch" }, "Have an account? ", React.createElement("span", { onClick: onSwitch }, "Sign in"))
+    )
+  );
+}
+
+// HOME FEED / CHANNELS LIST
+function ChannelsPage({ socket, onOpenChannel }) {
+  const { user } = useContext(AuthCtx);
+  const [channels, setChannels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showing, setShowing] = useState(false);
+  const [newCh, setNewCh] = useState({ name: "", description: "", channel_type: "text" });
+
+  const load = () => api("/channels/").then(d => { setChannels(d); setLoading(false); });
+  useEffect(() => { load(); }, []);
+
+  const create = async () => {
+    if (!newCh.name.trim()) return;
+    const ch = await api("/channels/", { method: "POST", body: JSON.stringify(newCh) });
+    setChannels(prev => [ch, ...prev]);
+    setShowing(false);
+    setNewCh({ name: "", description: "", channel_type: "text" });
+  };
+
+  const typeIcon = { text: "💬", voice: "🎙️", video: "📹" };
+  const typeBadge = { text: "badge-text", voice: "badge-voice", video: "badge-video" };
+
+  return React.createElement("div", { className: "page" },
+    React.createElement("div", { className: "page-header" },
+      React.createElement("div", null,
+        React.createElement("h1", { className: "page-title" }, "Channels"),
+        React.createElement("p", { className: "page-sub" }, "Public spaces to chat, talk, and hang")
+      ),
+      React.createElement("button", { className: "btn btn-primary", onClick: () => setShowing(!showing) }, "+ New Channel")
+    ),
+
+    showing && React.createElement("div", { className: "card", style:{marginBottom:24} },
+      React.createElement("h3", { style:{marginBottom:16} }, "Create Channel"),
+      React.createElement("div", { className: "field" }, React.createElement("label", null, "Name"), React.createElement("input", { className: "field input", style:{width:"100%",background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:10,color:"var(--text)",padding:"10px 14px",fontSize:14,outline:"none"}, value: newCh.name, onChange: e => setNewCh({...newCh, name: e.target.value}), placeholder: "channel-name" })),
+      React.createElement("div", { className: "field" }, React.createElement("label", null, "Description"), React.createElement("input", { style:{width:"100%",background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:10,color:"var(--text)",padding:"10px 14px",fontSize:14,outline:"none",marginTop:6}, value: newCh.description, onChange: e => setNewCh({...newCh, description: e.target.value}), placeholder: "What's this channel about?" })),
+      React.createElement("div", { style:{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"} },
+        ["text","voice","video"].map(t => React.createElement("button", { key:t, className: `btn btn-sm ${newCh.channel_type===t?"btn-primary":"btn-ghost"}`, onClick: () => setNewCh({...newCh, channel_type: t}) }, `${typeIcon[t]} ${t}`))
+      ),
+      React.createElement("div", { style:{display:"flex",gap:10,marginTop:16} },
+        React.createElement("button", { className: "btn btn-primary", onClick: create }, "Create"),
+        React.createElement("button", { className: "btn btn-ghost", onClick: () => setShowing(false) }, "Cancel")
+      )
+    ),
+
+    loading ? React.createElement("div", { style:{textAlign:"center",padding:40} }, React.createElement("div", { className: "spinner" })) :
+    channels.length === 0 ? React.createElement("div", { className: "empty-state" }, React.createElement("div", { className: "icon" }, "💬"), React.createElement("p", null, "No channels yet. Create the first one!")) :
+    React.createElement("div", { className: "grid-2" },
+      channels.map(ch => React.createElement("div", { key: ch.id, className: "channel-card", onClick: () => onOpenChannel(ch) },
+        React.createElement("div", { className: `channel-type-badge ${typeBadge[ch.channel_type]}` }, typeIcon[ch.channel_type], " ", ch.channel_type.toUpperCase()),
+        React.createElement("div", { className: "channel-name" }, ch.name),
+        React.createElement("div", { className: "channel-desc" }, ch.description || "No description"),
+        React.createElement("div", { className: "channel-meta" },
+          React.createElement("span", null, "✉️ ", ch.message_count, " messages"),
+          React.createElement("span", null, "by @", ch.owner?.username)
+        )
+      ))
+    )
+  );
+}
+
+// CHANNEL CHAT VIEW
+function ChannelChatPage({ channel, socket, onBack }) {
+  const { user } = useContext(AuthCtx);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const bottomRef = useRef(null);
+  const isVoiceOrVideo = channel.channel_type !== "text";
+  const [inCall, setInCall] = useState(false);
+  const localVideoRef = useRef(null);
+  const remoteVideoRef = useRef(null);
+  const pcRef = useRef(null);
+  const streamRef = useRef(null);
+
+  useEffect(() => {
+    api(`/channels/${channel.id}/messages`).then(d => setMessages(d.messages));
+    if (socket.current) {
+      socket.current.emit("join_channel", { channel_id: channel.id });
+      socket.current.on("new_channel_message", msg => {
+        setMessages(prev => [...prev, msg]);
+      });
+    }
+    return () => {
+      if (socket.current) { socket.current.off("new_channel_message"); socket.current.emit("leave_channel", { channel_id: channel.id }); }
+    };
+  }, [channel.id]);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+
+  const send = () => {
+    if (!input.trim() || !socket.current) return;
+    socket.current.emit("channel_message", { channel_id: channel.id, content: input });
+    setInput("");
+  };
+
+  const joinCall = async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: channel.channel_type === "video", audio: true }).catch(() => null);
+    if (!stream) return;
+    streamRef.current = stream;
+    if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+    setInCall(true);
+    if (socket.current) {
+      socket.current.emit("join_channel_call", { channel_id: channel.id });
+      socket.current.on("peer_joined_channel_call", async ({ user_id }) => { /* simplified: real mesh would use SimplePeer */ });
+      socket.current.on("channel_call_signal", ({ signal, sender_id }) => { /* handle answer */ });
+    }
+  };
+
+  const leaveCall = () => {
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    setInCall(false);
+    if (socket.current) socket.current.emit("leave_channel_call", { channel_id: channel.id });
+  };
+
+  const typeIcon = { text: "💬", voice: "🎙️", video: "📹" };
+
+  return React.createElement("div", { className: "chat-layout", style:{height:"100vh"} },
+    React.createElement("div", { className: "chat-header" },
+      React.createElement("button", { className: "btn btn-ghost btn-sm", onClick: onBack }, "← Back"),
+      React.createElement("span", { style:{fontSize:18} }, typeIcon[channel.channel_type]),
+      React.createElement("div", null,
+        React.createElement("div", { style:{fontWeight:700,fontSize:15} }, channel.name),
+        React.createElement("div", { style:{fontSize:12,color:"var(--muted)"} }, channel.description || "Public channel")
+      ),
+      isVoiceOrVideo && !inCall && React.createElement("button", { className: "btn btn-primary btn-sm", style:{marginLeft:"auto"}, onClick: joinCall }, channel.channel_type === "video" ? "📹 Join Video" : "🎙️ Join Voice"),
+      isVoiceOrVideo && inCall && React.createElement("button", { className: "btn btn-danger btn-sm", style:{marginLeft:"auto"}, onClick: leaveCall }, "📴 Leave Call")
+    ),
+
+    inCall && channel.channel_type === "video" && React.createElement("div", { style:{padding:"16px 24px",borderBottom:"1px solid var(--border)",background:"var(--surface)"} },
+      React.createElement("div", { className: "video-grid" },
+        React.createElement("div", { className: "video-slot" }, React.createElement("video", { ref: localVideoRef, autoPlay: true, muted: true, playsInline: true }), React.createElement("span", { className: "video-label" }, "You")),
+        React.createElement("div", { className: "video-slot" }, React.createElement("div", { style:{color:"var(--muted)",fontSize:13} }, "Waiting for others..."))
+      )
+    ),
+
+    React.createElement("div", { className: "chat-messages" },
+      messages.length === 0 && React.createElement("div", { className: "empty-state" }, React.createElement("div", { className: "icon" }, "👋"), React.createElement("p", null, "Be the first to say something!")),
+      messages.map((msg, i) => {
+        const showHeader = i === 0 || messages[i-1].user_id !== msg.user_id;
+        return React.createElement("div", { key: msg.id, className: "msg-group" },
+          React.createElement("img", { className: "avatar avatar-sm", src: msg.author?.avatar_url || `https://api.dicebear.com/8.x/shapes/svg?seed=${msg.author?.username}`, alt: "" }),
+          React.createElement("div", { className: "msg-content" },
+            showHeader && React.createElement("div", { className: "msg-header" },
+              React.createElement("span", { className: "msg-author" }, msg.author?.display_name || msg.author?.username),
+              React.createElement("span", { className: "msg-time" }, new Date(msg.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}))
+            ),
+            React.createElement("div", { className: "msg-text" }, msg.content)
+          )
+        );
+      }),
+      React.createElement("div", { ref: bottomRef })
+    ),
+
+    React.createElement("div", { className: "chat-input-bar" },
+      React.createElement("div", { className: "chat-input-wrap" },
+        React.createElement("input", { className: "chat-input", placeholder: `Message #${channel.name}...`, value: input, onChange: e => setInput(e.target.value), onKeyDown: e => e.key === "Enter" && send() }),
+        React.createElement("button", { className: "chat-send-btn", onClick: send }, "➤")
+      )
+    )
+  );
+}
+
+// FRIENDS PAGE
+function FriendsPage({ socket, onOpenDM, onStartCall }) {
+  const { user } = useContext(AuthCtx);
+  const [tab, setTab] = useState("friends");
+  const [friends, setFriends] = useState([]);
+  const [requests, setRequests] = useState({ incoming: [], outgoing: [] });
+  const [search, setSearch] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [statuses, setStatuses] = useState({});
+
+  const load = () => {
+    api("/friends/").then(setFriends);
+    api("/friends/requests").then(setRequests);
+  };
+  useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    if (search.length < 2) { setSearchResults([]); return; }
+    const t = setTimeout(() => api(`/users/search?q=${encodeURIComponent(search)}`).then(async (results) => {
+      const withStatus = await Promise.all(results.filter(u => u.id !== user.id).map(async u => {
+        const s = await api(`/friends/status/${u.id}`).catch(() => ({ status: "none" }));
+        return { ...u, friendStatus: s };
+      }));
+      setSearchResults(withStatus);
+    }), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const sendRequest = async (id) => { await api(`/friends/request/${id}`, { method: "POST" }); load(); setSearchResults(prev => prev.map(u => u.id === id ? {...u, friendStatus: {status:"pending",requester_id:user.id}} : u)); };
+  const respond = async (fid, action) => { await api(`/friends/respond/${fid}`, { method: "PUT", body: JSON.stringify({action}) }); load(); };
+  const remove = async (id) => { await api(`/friends/remove/${id}`, { method: "DELETE" }); load(); };
+
+  return React.createElement("div", { className: "page" },
+    React.createElement("div", { className: "page-header" },
+      React.createElement("div", null,
+        React.createElement("h1", { className: "page-title" }, "Friends"),
+        React.createElement("p", { className: "page-sub" }, "Manage your connections")
+      )
+    ),
+
+    React.createElement("div", { className: "tabs" },
+      ["friends","requests","find"].map(t => React.createElement("div", { key:t, className: `tab ${tab===t?"active":""}`, onClick: () => setTab(t) }, t === "requests" ? `Requests ${requests.incoming.length > 0 ? `(${requests.incoming.length})` : ""}` : t.charAt(0).toUpperCase()+t.slice(1)))
+    ),
+
+    tab === "find" && React.createElement("div", null,
+      React.createElement("div", { className: "search-bar" },
+        React.createElement("span", { className: "search-icon" }, "🔍"),
+        React.createElement("input", { placeholder: "Search by username or name...", value: search, onChange: e => setSearch(e.target.value) })
+      ),
+      searchResults.length === 0 && search.length >= 2 && React.createElement("div", { className: "empty-state" }, React.createElement("p", null, "No users found")),
+      searchResults.map(u => React.createElement("div", { key: u.id, className: "friend-card", style:{marginBottom:10} },
+        React.createElement("img", { className: "avatar avatar-md", src: u.avatar_url, alt: "" }),
+        React.createElement("div", { className: "friend-info" },
+          React.createElement("div", { className: "friend-name" }, u.display_name),
+          React.createElement("div", { className: "friend-username" }, "@", u.username)
+        ),
+        React.createElement("div", { className: "friend-actions" },
+          u.friendStatus.status === "none" && React.createElement("button", { className: "btn btn-primary btn-sm", onClick: () => sendRequest(u.id) }, "Add Friend"),
+          u.friendStatus.status === "pending" && u.friendStatus.requester_id === user.id && React.createElement("span", { className: "tag" }, "Pending"),
+          u.friendStatus.status === "pending" && u.friendStatus.requester_id !== user.id && React.createElement("button", { className: "btn btn-primary btn-sm", onClick: () => respond(u.friendStatus.friendship_id, "accept") }, "Accept"),
+          u.friendStatus.status === "accepted" && React.createElement("span", { className: "tag" }, "✓ Friends")
+        )
+      ))
+    ),
+
+    tab === "requests" && React.createElement("div", null,
+      requests.incoming.length > 0 && React.createElement("div", null,
+        React.createElement("h3", { style:{marginBottom:12,fontSize:14,color:"var(--muted)",textTransform:"uppercase",letterSpacing:"1px"} }, "Incoming"),
+        requests.incoming.map(r => React.createElement("div", { key: r.id, className: "friend-card", style:{marginBottom:10} },
+          React.createElement("img", { className: "avatar avatar-md", src: r.user.avatar_url, alt: "" }),
+          React.createElement("div", { className: "friend-info" },
+            React.createElement("div", { className: "friend-name" }, r.user.display_name),
+            React.createElement("div", { className: "friend-username" }, "@", r.user.username)
+          ),
+          React.createElement("div", { className: "friend-actions" },
+            React.createElement("button", { className: "btn btn-primary btn-sm", onClick: () => respond(r.id, "accept") }, "Accept"),
+            React.createElement("button", { className: "btn btn-ghost btn-sm", onClick: () => respond(r.id, "decline") }, "Decline")
+          )
+        ))
+      ),
+      requests.incoming.length === 0 && React.createElement("div", { className: "empty-state" }, React.createElement("div", { className: "icon" }, "📭"), React.createElement("p", null, "No pending requests"))
+    ),
+
+    tab === "friends" && React.createElement("div", null,
+      friends.length === 0 && React.createElement("div", { className: "empty-state" }, React.createElement("div", { className: "icon" }, "👥"), React.createElement("p", null, "No friends yet — use Find to search for people")),
+      React.createElement("div", { className: "grid-2" },
+        friends.map(f => React.createElement("div", { key: f.id, className: "friend-card" },
+          React.createElement("div", { style:{position:"relative"} },
+            React.createElement("img", { className: "avatar avatar-md", src: f.avatar_url, alt: "" }),
+            f.is_online && React.createElement("div", { style:{position:"absolute",bottom:1,right:1,width:10,height:10,background:"var(--success)",borderRadius:"50%",border:"2px solid var(--surface)"} })
+          ),
+          React.createElement("div", { className: "friend-info" },
+            React.createElement("div", { className: "friend-name" }, f.display_name),
+            React.createElement("div", { className: "friend-username" }, "@", f.username, " ", f.is_online ? React.createElement("span", { style:{color:"var(--success)"} }, "• online") : React.createElement("span", null, "• offline"))
+          ),
+          React.createElement("div", { className: "friend-actions" },
+            React.createElement("button", { className: "btn btn-ghost btn-sm", title:"Message", onClick: () => onOpenDM(f) }, "💬"),
+            React.createElement("button", { className: "btn btn-ghost btn-sm", title:"Call", onClick: () => onStartCall(f, "video") }, "📹"),
+            React.createElement("button", { className: "btn btn-danger btn-sm", title:"Remove", onClick: () => remove(f.id) }, "✕")
+          )
+        ))
+      )
+    )
+  );
+}
+
+// DM PAGE
+function DMPage({ friend, socket }) {
+  const { user } = useContext(AuthCtx);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    api(`/dms/${friend.id}`).then(setMessages);
+    if (socket.current) {
+      socket.current.emit("join_dm", { other_id: friend.id });
+      socket.current.on("new_dm_message", msg => setMessages(prev => [...prev, msg]));
+    }
+    return () => { if (socket.current) socket.current.off("new_dm_message"); };
+  }, [friend.id]);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+
+  const send = () => {
+    if (!input.trim() || !socket.current) return;
+    socket.current.emit("dm_message", { receiver_id: friend.id, content: input });
+    setInput("");
+  };
+
+  return React.createElement("div", { className: "chat-layout", style:{height:"100vh"} },
+    React.createElement("div", { className: "chat-header" },
+      React.createElement("img", { className: "avatar avatar-sm", src: friend.avatar_url, alt: "" }),
+      React.createElement("div", null,
+        React.createElement("div", { style:{fontWeight:700,fontSize:15} }, friend.display_name),
+        React.createElement("div", { style:{fontSize:12,color:"var(--muted)"} }, "@", friend.username)
+      )
+    ),
+    React.createElement("div", { className: "chat-messages" },
+      messages.length === 0 && React.createElement("div", { className: "empty-state" }, React.createElement("div", { className: "icon" }, "👋"), React.createElement("p", null, "Start a conversation with ", friend.display_name)),
+      messages.map((msg, i) => {
+        const mine = msg.sender_id === user.id;
+        return React.createElement("div", { key: msg.id, style:{display:"flex",flexDirection: mine?"row-reverse":"row",gap:10,padding:"4px 0"} },
+          React.createElement("img", { className: "avatar avatar-sm", src: msg.sender?.avatar_url, alt: "" }),
+          React.createElement("div", { style:{maxWidth:"70%"} },
+            React.createElement("div", { style:{background: mine ? "linear-gradient(135deg,var(--accent),var(--accent2))" : "var(--surface2)", color: mine ? "#000" : "var(--text)", borderRadius:12, padding:"10px 14px", fontSize:14, lineHeight:1.5} }, msg.content),
+            React.createElement("div", { style:{fontSize:11,color:"var(--muted)",marginTop:3,textAlign: mine?"right":"left"} }, new Date(msg.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))
+          )
+        );
+      }),
+      React.createElement("div", { ref: bottomRef })
+    ),
+    React.createElement("div", { className: "chat-input-bar" },
+      React.createElement("div", { className: "chat-input-wrap" },
+        React.createElement("input", { className: "chat-input", placeholder: `Message ${friend.display_name}...`, value: input, onChange: e => setInput(e.target.value), onKeyDown: e => e.key === "Enter" && send() }),
+        React.createElement("button", { className: "chat-send-btn", onClick: send }, "➤")
+      )
+    )
+  );
+}
+
+// PROFILE PAGE
+function ProfilePage({ targetUser, isOwn, socket, onStartCall }) {
+  const { user, updateUser } = useContext(AuthCtx);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ display_name: targetUser?.display_name || "", bio: targetUser?.bio || "", avatar_url: targetUser?.avatar_url || "" });
+  const [friendStatus, setFriendStatus] = useState(null);
+  const profile = isOwn ? user : targetUser;
+
+  useEffect(() => {
+    if (!isOwn && profile) api(`/friends/status/${profile.id}`).then(setFriendStatus);
+  }, [profile?.id]);
+
+  const save = async () => {
+    const u = await api("/auth/update-profile", { method: "PUT", body: JSON.stringify(form) });
+    updateUser(u);
+    setEditing(false);
+  };
+
+  if (!profile) return null;
+
+  return React.createElement("div", { className: "page", style:{padding:0} },
+    React.createElement("div", { className: "profile-banner" }),
+    React.createElement("div", { className: "profile-info" },
+      React.createElement("div", { className: "profile-avatar-wrap" },
+        React.createElement("img", { className: "avatar avatar-xl", src: profile.avatar_url || `https://api.dicebear.com/8.x/shapes/svg?seed=${profile.username}`, alt: "" }),
+        React.createElement("div", { style:{display:"flex",gap:8,paddingTop:52} },
+          isOwn && !editing && React.createElement("button", { className: "btn btn-ghost btn-sm", onClick: () => setEditing(true) }, "Edit Profile"),
+          !isOwn && friendStatus && React.createElement("div", { style:{display:"flex",gap:8} },
+            friendStatus.status === "none" && React.createElement("button", { className: "btn btn-primary btn-sm", onClick: async () => { await api(`/friends/request/${profile.id}`, {method:"POST"}); setFriendStatus({status:"pending",requester_id:user.id}); } }, "Add Friend"),
+            friendStatus.status === "accepted" && React.createElement("button", { className: "btn btn-ghost btn-sm", onClick: () => onStartCall(profile,"video") }, "📹 Call")
+          )
+        )
+      ),
+      editing ? React.createElement("div", { style:{marginTop:12} },
+        ["display_name","bio","avatar_url"].map(k => React.createElement("div", { key:k, className:"field",style:{marginBottom:12} },
+          React.createElement("label", null, k.replace("_"," ").toUpperCase()),
+          React.createElement("input", { style:{width:"100%",background:"var(--surface2)",border:"1px solid var(--border)",borderRadius:10,color:"var(--text)",padding:"10px 14px",fontSize:14,outline:"none"}, value:form[k], onChange:e=>setForm({...form,[k]:e.target.value}) })
+        )),
+        React.createElement("div", { style:{display:"flex",gap:8} },
+          React.createElement("button", { className:"btn btn-primary btn-sm", onClick:save }, "Save"),
+          React.createElement("button", { className:"btn btn-ghost btn-sm", onClick:()=>setEditing(false) }, "Cancel")
+        )
+      ) : React.createElement("div", { style:{marginTop:4} },
+        React.createElement("h2", { style:{fontSize:22,fontWeight:800} }, profile.display_name),
+        React.createElement("p", { style:{color:"var(--muted)",fontSize:14,marginTop:2} }, "@", profile.username),
+        profile.bio && React.createElement("p", { style:{marginTop:12,fontSize:14,lineHeight:1.7,maxWidth:520} }, profile.bio),
+        React.createElement("p", { style:{fontSize:12,color:"var(--muted)",marginTop:12} }, "Joined ", new Date(profile.created_at).toLocaleDateString("en-US",{year:"numeric",month:"long"}))
+      )
+    )
+  );
+}
+
+// CALL OVERLAY
+function CallOverlay({ call, onAccept, onDecline, onEnd, socket }) {
+  const { user } = useContext(AuthCtx);
+  const localRef = useRef(null);
+  const remoteRef = useRef(null);
+  const pcRef = useRef(null);
+  const streamRef = useRef(null);
+  const [active, setActive] = useState(call.type === "outgoing");
+  const [muted, setMuted] = useState(false);
+  const [videoOff, setVideoOff] = useState(false);
+
+  const cleanupCall = () => {
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    pcRef.current?.close();
+  };
+
+  useEffect(() => {
+    if (call.type === "outgoing") startCall();
+    if (socket.current) {
+      socket.current.on("call_answered", async ({ answer }) => {
+        if (pcRef.current) await pcRef.current.setRemoteDescription(new RTCSessionDescription(answer)).catch(() => {});
+      });
+      socket.current.on("ice_candidate", async ({ candidate }) => {
+        if (pcRef.current && candidate) await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+      });
+      socket.current.on("call_ended", () => { cleanupCall(); onEnd(); });
+    }
+    return () => { cleanupCall(); if (socket.current) { socket.current.off("call_answered"); socket.current.off("ice_candidate"); socket.current.off("call_ended"); } };
+  }, []);
+
+  const startCall = async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: call.call_type === "video", audio: true }).catch(() => null);
+    if (!stream) return;
+    streamRef.current = stream;
+    if (localRef.current) localRef.current.srcObject = stream;
+
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+    pcRef.current = pc;
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    pc.ontrack = e => { if (remoteRef.current) remoteRef.current.srcObject = e.streams[0]; };
+    pc.onicecandidate = e => { if (e.candidate && socket.current) socket.current.emit("ice_candidate", { target_id: call.peer.id, candidate: e.candidate }); };
+
+    if (call.type === "outgoing") {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      socket.current?.emit("call_offer", { target_id: call.peer.id, offer, call_type: call.call_type });
+    }
+    setActive(true);
+  };
+
+  const acceptCall = async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: call.call_type === "video", audio: true }).catch(() => null);
+    if (!stream) return;
+    streamRef.current = stream;
+    if (localRef.current) localRef.current.srcObject = stream;
+
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+    pcRef.current = pc;
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    pc.ontrack = e => { if (remoteRef.current) remoteRef.current.srcObject = e.streams[0]; };
+    pc.onicecandidate = e => { if (e.candidate && socket.current) socket.current.emit("ice_candidate", { target_id: call.peer.id, candidate: e.candidate }); };
+
+    await pc.setRemoteDescription(new RTCSessionDescription(call.offer));
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    socket.current?.emit("call_answer", { caller_id: call.peer.id, answer });
+    setActive(true);
+  };
+
+  const endCall = () => { cleanupCall(); socket.current?.emit("call_end", { target_id: call.peer.id }); onEnd(); };
+  const toggleMute = () => { streamRef.current?.getAudioTracks().forEach(t => t.enabled = muted); setMuted(!muted); };
+  const toggleVideo = () => { streamRef.current?.getVideoTracks().forEach(t => t.enabled = videoOff); setVideoOff(!videoOff); };
+
+  return React.createElement("div", { className: "call-overlay" },
+    React.createElement("div", { className: "call-modal" },
+      !active ? React.createElement("div", null,
+        React.createElement("img", { className: "avatar call-avatar-ring", src: call.peer.avatar_url, alt: "" }),
+        React.createElement("div", { className: "call-name" }, call.peer.display_name),
+        React.createElement("div", { className: "call-status" }, call.type === "incoming" ? `Incoming ${call.call_type} call...` : `Calling...`),
+        React.createElement("div", { className: "call-controls" },
+          call.type === "incoming" && React.createElement("button", { className: "call-btn call-btn-accept", onClick: acceptCall }, "📞"),
+          React.createElement("button", { className: "call-btn call-btn-end", onClick: endCall }, "📵")
+        )
+      ) : React.createElement("div", null,
+        call.call_type === "video" && React.createElement("div", { className: "video-grid" },
+          React.createElement("div", { className: "video-slot" }, React.createElement("video", { ref: localRef, autoPlay: true, muted: true, playsInline: true }), React.createElement("span", { className: "video-label" }, "You")),
+          React.createElement("div", { className: "video-slot" }, React.createElement("video", { ref: remoteRef, autoPlay: true, playsInline: true }), React.createElement("span", { className: "video-label" }, call.peer.display_name))
+        ),
+        call.call_type === "audio" && React.createElement("div", null,
+          React.createElement("img", { className: "avatar avatar-xl", src: call.peer.avatar_url, alt: "", style:{margin:"0 auto 16px",display:"block"} }),
+          React.createElement("div", { className: "call-name" }, call.peer.display_name),
+          React.createElement("div", { className: "call-status" }, "Call in progress...")
+        ),
+        React.createElement("div", { className: "call-controls" },
+          React.createElement("button", { className: "call-btn", style:{background:"var(--surface2)"}, onClick: toggleMute }, muted ? "🔇" : "🎙️"),
+          call.call_type === "video" && React.createElement("button", { className: "call-btn", style:{background:"var(--surface2)"}, onClick: toggleVideo }, videoOff ? "📷" : "📹"),
+          React.createElement("button", { className: "call-btn call-btn-end", onClick: endCall }, "📵")
+        )
+      )
+    )
+  );
+}
+
+// MAIN APP
+function App() {
+  const { user, token, logout, loading } = useContext(AuthCtx);
+  const [page, setPage] = useState("channels");
+  const [openChannel, setOpenChannel] = useState(null);
+  const [openDM, setOpenDM] = useState(null);
+  const [activeCall, setActiveCall] = useState(null);
+  const socket = useSocket(token);
+
+  useEffect(() => {
+    if (!socket.current) return;
+    socket.current.on("incoming_call", ({ caller_id, offer, call_type }) => {
+      api(`/users/${caller_id}`).then(caller => setActiveCall({ type: "incoming", peer: caller, offer, call_type }));
+    });
+    return () => { if (socket.current) socket.current.off("incoming_call"); };
+  }, [token]);
+
+  if (loading) return React.createElement("div", { className: "loading-page" }, React.createElement("div", { className: "spinner" }), React.createElement("p", { style:{color:"var(--muted)",fontSize:14} }, "Loading..."));
+
+  const startCall = (peer, call_type = "video") => setActiveCall({ type: "outgoing", peer, call_type });
+  const openChannel_ = (ch) => { setOpenChannel(ch); setPage("channel-chat"); };
+  const openDM_ = (u) => { setOpenDM(u); setPage("dm"); };
+
+  const navItems = [
+    { id: "channels", icon: "💬", label: "Channels" },
+    { id: "friends", icon: "👥", label: "Friends" },
+    { id: "profile", icon: "👤", label: "Profile" },
+  ];
+
+  const renderPage = () => {
+    if (page === "channel-chat" && openChannel) return React.createElement(ChannelChatPage, { channel: openChannel, socket, onBack: () => setPage("channels") });
+    if (page === "dm" && openDM) return React.createElement(DMPage, { friend: openDM, socket });
+    if (page === "friends") return React.createElement(FriendsPage, { socket, onOpenDM: openDM_, onStartCall: startCall });
+    if (page === "profile") return React.createElement(ProfilePage, { targetUser: user, isOwn: true, socket, onStartCall: startCall });
+    return React.createElement(ChannelsPage, { socket, onOpenChannel: openChannel_ });
+  };
+
+  return React.createElement("div", { className: "app-layout" },
+    React.createElement("div", { className: "sidebar" },
+      React.createElement("div", { className: "sidebar-logo" },
+        React.createElement("div", { className: "sidebar-logo-mark" }, "P"),
+        React.createElement("span", { className: "sidebar-logo-text" }, "Phorvex")
+      ),
+      React.createElement("div", { className: "sidebar-section" },
+        React.createElement("div", { className: "sidebar-section-label" }, "Navigation"),
+        navItems.map(item => React.createElement("div", { key: item.id, className: `sidebar-item ${page===item.id?"active":""}`, onClick: () => setPage(item.id) },
+          React.createElement("span", { className: "icon" }, item.icon),
+          item.label
+        ))
+      ),
+      React.createElement("div", { className: "sidebar-user", onClick: () => setPage("profile") },
+        React.createElement("img", { className: "avatar avatar-sm", src: user?.avatar_url || `https://api.dicebear.com/8.x/shapes/svg?seed=${user?.username}`, alt: "" }),
+        React.createElement("div", { className: "sidebar-user-info" },
+          React.createElement("div", { className: "sidebar-user-name" }, user?.display_name),
+          React.createElement("div", { className: "sidebar-user-status" }, React.createElement("div", { className: "online-dot" }), "Online")
+        ),
+        React.createElement("button", { className: "btn btn-ghost btn-sm", style:{padding:"4px 8px",fontSize:11}, onClick: e => { e.stopPropagation(); logout(); } }, "Out")
+      )
+    ),
+    React.createElement("div", { className: "main-content" }, renderPage()),
+    activeCall && React.createElement(CallOverlay, { call: activeCall, socket, onEnd: () => setActiveCall(null) })
+  );
+}
+
+// AUTH ROUTER
+function AuthRouter() {
+  const { user } = useContext(AuthCtx);
+  const [showRegister, setShowRegister] = useState(false);
+  if (user) return React.createElement(App);
+  if (showRegister) return React.createElement(RegisterPage, { onSwitch: () => setShowRegister(false) });
+  return React.createElement(LoginPage, { onSwitch: () => setShowRegister(true) });
+}
+
+// ROOT
+ReactDOM.createRoot(document.getElementById("root")).render(
+  React.createElement(AuthProvider, null, React.createElement(AuthRouter))
+);
+</script>
+</body>
+</html>
