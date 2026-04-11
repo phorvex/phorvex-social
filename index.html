@@ -300,23 +300,71 @@ const SocketCtx = createContext(null);
 
 // ── API HELPER ──────────────────────────────────────────────────────────────
 async function api(path, opts = {}) {
-  const token = localStorage.getItem("token");
-  const headers = { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...opts.headers };
-  const res = await fetch(`${API}/api${path}`, { ...opts, headers });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Request failed");
+  // Mock API for standalone website
+  const mockData = {
+    "/auth/login": { token: "mock-token", user: { id: 1, username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo", created_at: new Date().toISOString() } },
+    "/auth/register": { token: "mock-token", user: { id: 1, username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo", created_at: new Date().toISOString() } },
+    "/auth/me": { id: 1, username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo", created_at: new Date().toISOString() },
+    "/auth/update-profile": { id: 1, username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo", bio: "", created_at: new Date().toISOString() },
+    "/channels/": [
+      { id: 1, name: "General", description: "General chat", channel_type: "text", owner: { username: "demo" }, message_count: 5, created_at: new Date().toISOString() },
+      { id: 2, name: "Voice Chat", description: "Voice calls", channel_type: "voice", owner: { username: "demo" }, message_count: 0, created_at: new Date().toISOString() }
+    ],
+    "/channels/1/messages": { messages: [
+      { id: 1, content: "Welcome to the channel!", user_id: 1, author: { username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo" }, created_at: new Date().toISOString() },
+      { id: 2, content: "This is a mock message.", user_id: 1, author: { username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo" }, created_at: new Date().toISOString() }
+    ]},
+    "/friends/": [
+      { id: 2, username: "friend1", display_name: "Friend One", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=friend1", is_online: true },
+      { id: 3, username: "friend2", display_name: "Friend Two", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=friend2", is_online: false }
+    ],
+    "/friends/requests": { incoming: [], outgoing: [] },
+    "/friends/status/2": { status: "accepted" },
+    "/friends/status/3": { status: "accepted" },
+    "/users/search?q=demo": [
+      { id: 2, username: "friend1", display_name: "Friend One", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=friend1" }
+    ],
+    "/dms/2": [
+      { id: 1, content: "Hey!", sender_id: 1, sender: { username: "demo", display_name: "Demo User", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=demo" }, created_at: new Date().toISOString() },
+      { id: 2, content: "Hi there!", sender_id: 2, sender: { username: "friend1", display_name: "Friend One", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=friend1" }, created_at: new Date().toISOString() }
+    ],
+    "/users/2": { id: 2, username: "friend1", display_name: "Friend One", avatar_url: "https://api.dicebear.com/8.x/shapes/svg?seed=friend1" }
+  };
+
+  // Simulate delay
+  await new Promise(r => setTimeout(r, 500));
+
+  if (opts.method === "POST" && path === "/channels/") {
+    // Mock create channel
+    const newCh = { id: Date.now(), ...JSON.parse(opts.body), owner: { username: "demo" }, message_count: 0, created_at: new Date().toISOString() };
+    mockData["/channels/"].push(newCh);
+    return newCh;
+  }
+
+  if (opts.method === "POST" && path.startsWith("/friends/request/")) {
+    // Mock send request
+    return {};
+  }
+
+  if (opts.method === "PUT" && path.startsWith("/friends/respond/")) {
+    // Mock respond
+    return {};
+  }
+
+  if (opts.method === "DELETE" && path.startsWith("/friends/remove/")) {
+    // Mock remove
+    return {};
+  }
+
+  const data = mockData[path];
+  if (!data) throw new Error("Mock not implemented for " + path);
   return data;
 }
 
 // ── SOCKET ──────────────────────────────────────────────────────────────────
 function useSocket(token) {
   const ref = useRef(null);
-  useEffect(() => {
-    if (!token) return;
-    const s = io(API, { auth: { token }, transports: ["websocket"] });
-    ref.current = s;
-    return () => s.disconnect();
-  }, [token]);
+  // Disabled for standalone
   return ref;
 }
 
@@ -511,8 +559,9 @@ function ChannelChatPage({ channel, socket, onBack }) {
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   const send = () => {
-    if (!input.trim() || !socket.current) return;
-    socket.current.emit("channel_message", { channel_id: channel.id, content: input });
+    if (!input.trim()) return;
+    const newMsg = { id: Date.now(), content: input, user_id: user.id, author: user, created_at: new Date().toISOString() };
+    setMessages(prev => [...prev, newMsg]);
     setInput("");
   };
 
@@ -708,8 +757,9 @@ function DMPage({ friend, socket }) {
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   const send = () => {
-    if (!input.trim() || !socket.current) return;
-    socket.current.emit("dm_message", { receiver_id: friend.id, content: input });
+    if (!input.trim()) return;
+    const newMsg = { id: Date.now(), content: input, sender_id: user.id, sender: user, created_at: new Date().toISOString() };
+    setMessages(prev => [...prev, newMsg]);
     setInput("");
   };
 
